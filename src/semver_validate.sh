@@ -46,7 +46,7 @@ validate_version() {
     printf '%s\n' "$_sv_tmp"
   else
     printf '%s\n' "version $1 does not match the semver scheme 'X.Y.Z(-PRERELEASE)(+BUILD)'. See help for more information." >&2
-    exit 1
+    exit 2
   fi
 }
 
@@ -58,7 +58,7 @@ validate_version() {
 validate_version_parts() {
   _sv_check_semver "$1" || {
     printf '%s\n' "version $1 does not match the semver scheme 'X.Y.Z(-PRERELEASE)(+BUILD)'. See help for more information." >&2
-    exit 1
+    exit 2
   }
 
   _sv_ver="${1#[vV]}"
@@ -96,7 +96,7 @@ validate_version_parts() {
 validate_version_parts2() {
   _sv_check_semver "$1" || {
     printf '%s\n' "version $1 does not match the semver scheme 'X.Y.Z(-PRERELEASE)(+BUILD)'. See help for more information." >&2
-    exit 1
+    exit 2
   }
 
   _sv_ver="${1#[vV]}"

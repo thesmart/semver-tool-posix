@@ -17,7 +17,13 @@ Describe 'semver general'
 
   It 'exits with failure when no arguments'
     When run command sh ./src/semver
-    The status should be failure
+    The status should eq 2
     The stderr should be present
+  End
+
+  It 'exits with failure for unknown command'
+    When run command sh ./src/semver foo
+    The status should eq 2
+    The stderr should include "Unknown command: foo"
   End
 End

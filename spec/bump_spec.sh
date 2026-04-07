@@ -81,14 +81,38 @@ Describe 'semver bump'
   Describe 'error cases'
     It 'fails on extra arguments'
       When run command sh ./src/semver bump minor 9.8.7 0.1.2
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on bad version in bump patch'
       When run command sh ./src/semver bump patch bogus
-      The status should be failure
+      The status should eq 2
     The stderr should be present
+    End
+
+    It 'fails on invalid bump part'
+      When run command sh ./src/semver bump foo 1.0.0
+      The status should eq 2
+      The stderr should include "Unknown bump part: foo"
+    End
+
+    It 'fails on invalid bump part (3-arg)'
+      When run command sh ./src/semver bump foo bar 1.0.0
+      The status should eq 2
+      The stderr should include "Unknown bump part: foo"
+    End
+
+    It 'fails on missing arguments'
+      When run command sh ./src/semver bump
+      The status should eq 2
+      The stderr should be present
+    End
+
+    It 'fails on single argument'
+      When run command sh ./src/semver bump major
+      The status should eq 2
+      The stderr should be present
     End
   End
 
@@ -100,37 +124,37 @@ Describe 'semver bump'
 
     It 'rejects leading zeros (major)'
       When run command sh ./src/semver bump release 01.9.1
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects leading zeros (minor)'
       When run command sh ./src/semver bump release 1.09.1
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects leading zeros (patch)'
       When run command sh ./src/semver bump release 1.9.01
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects double zeros (patch)'
       When run command sh ./src/semver bump release 1.9.00
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects invalid character (minor)'
       When run command sh ./src/semver bump release 1.9a.0
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects invalid character (major)'
       When run command sh ./src/semver bump release -1.9.0
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
   End
@@ -150,31 +174,31 @@ Describe 'semver bump'
   Describe 'pre-release validation'
     It 'rejects leading zero in pre-release'
       When run command sh ./src/semver bump prerel "x.7.z.092" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects invalid character in pre-release'
       When run command sh ./src/semver bump prerel "x.=.z.92" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects empty identifier in pre-release (embedded)'
       When run command sh ./src/semver bump prerel "x.7.z..92" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects empty identifier in pre-release (leading)'
       When run command sh ./src/semver bump prerel ".x.7.z.92" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects pre-release on invalid version'
       When run command sh ./src/semver bump prerel "x.7.z.92" "1.00.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
   End
@@ -182,31 +206,31 @@ Describe 'semver bump'
   Describe 'build-metadata validation'
     It 'rejects invalid char $ in build-metadata'
       When run command sh ./src/semver bump build "7.z\$.92" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects invalid char _ in build-metadata'
       When run command sh ./src/semver bump build "7.z.92._" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects empty identifier in build-metadata (embedded)'
       When run command sh ./src/semver bump build "7.z..92" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects empty identifier in build-metadata (leading)'
       When run command sh ./src/semver bump build ".x.7.z.92" "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects empty identifier in build-metadata (trailing)'
       When run command sh ./src/semver bump build "z.92." "1.0.0"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
   End
@@ -286,25 +310,25 @@ Describe 'semver bump'
   Describe 'prerel explicit prefix errors'
     It 'rejects bad pre-release arg'
       When run command sh ./src/semver bump prerel .rc. 0.2.1-rc.1
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects bad version'
       When run command sh ./src/semver bump prerel rc. 0.2.1-.rc.1
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects 2-dot pre-release arg (inc)'
       When run command sh ./src/semver bump prerel .. 0.2.1-rc.1
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'rejects 2-dot pre-release arg (add)'
       When run command sh ./src/semver bump prerel .. 0.2.1
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
   End
@@ -334,7 +358,7 @@ Describe 'semver bump'
   Describe 'prerel implicit errors'
     It 'rejects bad version'
       When run command sh ./src/semver bump prerel 0.2.1-rc.
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
   End

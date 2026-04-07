@@ -17,7 +17,25 @@ Describe 'semver compare'
 
   It 'fails on bad version in compare'
     When run command sh ./src/semver compare 1.1.1-rc1+build2 1.1.1-rc1+
-    The status should be failure
+    The status should eq 2
+    The stderr should be present
+  End
+
+  It 'fails on missing arguments (compare)'
+    When run command sh ./src/semver compare
+    The status should eq 2
+    The stderr should be present
+  End
+
+  It 'fails on single argument (compare)'
+    When run command sh ./src/semver compare 1.0.0
+    The status should eq 2
+    The stderr should be present
+  End
+
+  It 'fails on extra arguments (compare)'
+    When run command sh ./src/semver compare 1.0.0 2.0.0 3.0.0
+    The status should eq 2
     The stderr should be present
   End
 

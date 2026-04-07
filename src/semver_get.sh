@@ -17,7 +17,7 @@ normalize_part() {
 
 command_get() {
   if [ "$#" -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
-    usage_help
+    usage_help; exit 2
   fi
 
   _sg_part="$1"
@@ -40,7 +40,7 @@ command_get() {
     prerel)  printf '%s\n' "$_sg_prerel" ;;
     build)   printf '%s\n' "$_sg_build" ;;
     release) printf '%s\n' "$_sg_release" ;;
-    *)       usage_help ;;
+    *)       die 2 "Unknown get part: $1. Valid parts: major, minor, patch, prerel, prerelease, build, release." ;;
   esac
 
   exit 0

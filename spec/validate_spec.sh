@@ -2,7 +2,7 @@
 Describe 'semver validate'
   It 'exits with failure when missing arg'
     When run command sh ./src/semver validate
-    The status should be failure
+    The status should eq 2
     The stderr should be present
   End
 
@@ -14,7 +14,7 @@ Describe 'semver validate'
 
   It 'exits with failure for too many args'
     When run command sh ./src/semver validate 1.2.2 1.0.0
-    The status should be failure
+    The status should eq 2
     The stderr should be present
   End
 

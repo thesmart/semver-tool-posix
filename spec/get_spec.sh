@@ -37,19 +37,37 @@ Describe 'semver get'
 
   It 'fails on bad version in get minor'
     When run command sh ./src/semver get minor 1.2.
-    The status should be failure
+    The status should eq 2
     The stderr should be present
   End
 
   It 'fails on missing prerel'
     When run command sh ./src/semver get patch 1.2.4-
-    The status should be failure
+    The status should eq 2
     The stderr should be present
   End
 
   It 'fails on missing build'
     When run command sh ./src/semver get build 1.2.4+
-    The status should be failure
+    The status should eq 2
+    The stderr should be present
+  End
+
+  It 'fails on invalid get part'
+    When run command sh ./src/semver get foo 1.0.0
+    The status should eq 2
+    The stderr should include "Unknown get part: foo"
+  End
+
+  It 'fails on missing arguments (get)'
+    When run command sh ./src/semver get
+    The status should eq 2
+    The stderr should be present
+  End
+
+  It 'fails on single argument (get)'
+    When run command sh ./src/semver get major
+    The status should eq 2
     The stderr should be present
   End
 
@@ -86,43 +104,43 @@ Describe 'semver get'
 
     It 'fails on invalid char $ in pre-release'
       When run command sh ./src/semver get prerel "1.0.0-x.7.z\$.92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on invalid char _ in pre-release'
       When run command sh ./src/semver get prerel "1.0.0-x_.7.z.92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on leading zero in pre-release'
       When run command sh ./src/semver get prerel "1.0.0-x.7.z.092"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on two leading zeros in pre-release'
       When run command sh ./src/semver get prerel "1.0.0-x.07.z.092"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on empty identifier in pre-release (embedded)'
       When run command sh ./src/semver get prerel "1.0.0-x.7.z..92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on empty identifier in pre-release (leading)'
       When run command sh ./src/semver get prerel "1.0.0-.x.7.z.92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on empty identifier in pre-release (trailing)'
       When run command sh ./src/semver get prerel "1.0.0-x.7.z.92."
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
   End
@@ -165,37 +183,37 @@ Describe 'semver get'
 
     It 'fails on invalid char $ in build-metadata'
       When run command sh ./src/semver get build "1.0.0-x+7.z\$.92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on invalid char _ in build-metadata'
       When run command sh ./src/semver get build "1.0.0-x+7.z.92._"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on invalid char after patch in build-metadata'
       When run command sh ./src/semver get build "1.0.0+7.z\$.92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on empty identifier in build-metadata (embedded)'
       When run command sh ./src/semver get build "1.0.0-x+7.z..92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on empty identifier in build-metadata (leading)'
       When run command sh ./src/semver get build "1.0.0+.x.7.z.92"
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
 
     It 'fails on empty identifier in build-metadata (trailing)'
       When run command sh ./src/semver get build "1.0.0-x.7+z.92."
-      The status should be failure
+      The status should eq 2
     The stderr should be present
     End
   End

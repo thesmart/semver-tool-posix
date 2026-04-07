@@ -24,4 +24,22 @@ Describe 'semver diff'
     When run command sh ./src/semver diff 1.2.3 1.2.3
     The output should eq ""
   End
+
+  It 'fails on missing arguments (diff)'
+    When run command sh ./src/semver diff
+    The status should eq 2
+    The stderr should be present
+  End
+
+  It 'fails on single argument (diff)'
+    When run command sh ./src/semver diff 1.0.0
+    The status should eq 2
+    The stderr should be present
+  End
+
+  It 'fails on extra arguments (diff)'
+    When run command sh ./src/semver diff 1.0.0 2.0.0 3.0.0
+    The status should eq 2
+    The stderr should be present
+  End
 End
