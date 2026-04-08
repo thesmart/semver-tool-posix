@@ -11,6 +11,7 @@
 # of running getoptions.sh. The result is a self-contained script.
 set -eu
 
+# Resolve paths relative to this script's location
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 OUTPUT="${PROJECT_DIR}/bin/semver"
@@ -20,6 +21,7 @@ usage() {
   exit 1
 }
 
+# Parse flags: -o sets a custom output path
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage ;;
@@ -28,6 +30,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Read the version string from the VERSION file to stamp into the bundle
 VERSION_FILE="${PROJECT_DIR}/VERSION"
 if [ ! -f "$VERSION_FILE" ]; then
   printf 'Error: VERSION file not found at %s\n' "$VERSION_FILE" >&2
@@ -35,12 +38,15 @@ if [ ! -f "$VERSION_FILE" ]; then
 fi
 _version=$(cat "$VERSION_FILE" | tr -d '[:space:]')
 
+# Ensure the output directory exists
 mkdir -p "$(dirname "$OUTPUT")"
 
+# Process src/semver line-by-line, inlining dependencies and stamping
+# values to produce a single self-contained script written to $OUTPUT.
 {
   _found_shebang=false
   while IFS= read -r line; do
-    # Pass through the shebang
+    # Emit the shebang line as-is (must be the first line of output)
     if [ "$_found_shebang" = false ]; then
       case "$line" in
         '#!'*)
@@ -56,7 +62,7 @@ mkdir -p "$(dirname "$OUTPUT")"
       'SCRIPT_DIR='*) continue ;;
     esac
 
-    # Stamp VERSION from VERSION file
+    # Replace the VERSION= line with the actual version from VERSION file
     case "$line" in
       'VERSION='*)
         printf 'VERSION="%s"\n' "$_version"
@@ -64,7 +70,7 @@ mkdir -p "$(dirname "$OUTPUT")"
         ;;
     esac
 
-    # Inline getoptions eval
+    # Replace the getoptions eval with pre-generated parser code
     case "$line" in
       *'eval "$(sh '*)
         printf '%s\n' "# --- getoptions (inlined) ---"
@@ -74,7 +80,7 @@ mkdir -p "$(dirname "$OUTPUT")"
         ;;
     esac
 
-    # Inline sourced modules
+    # Replace `. "$SCRIPT_DIR/semver_*.sh"` source lines with file contents
     case "$line" in
       '. "'*'/semver_'*)
         # Extract filename from `. "${SCRIPT_DIR}/semver_foo.sh"`
@@ -91,9 +97,11 @@ mkdir -p "$(dirname "$OUTPUT")"
         ;;
     esac
 
+    # All other lines pass through unchanged
     printf '%s\n' "$line"
   done < "${PROJECT_DIR}/src/semver"
 } > "$OUTPUT"
 
+# Make the bundled script executable and report success
 chmod +x "$OUTPUT"
 printf 'Built: %s\n' "$OUTPUT"
