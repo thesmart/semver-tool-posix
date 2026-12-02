@@ -6,7 +6,8 @@ A POSIX-compliant, zero-dependencies shell utility for manipulating
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 > Forked from
-> [fsaintjacques/semver-tool@v3.4.0](https://github.com/fsaintjacques/semver-tool/tree/3.4.0)
+> [fsaintjacques/semver-tool@v3.4.0](https://github.com/fsaintjacques/semver-tool/tree/3.4.0). See
+> [FORKED.md](./FORKED.md) for why this fork exists.
 
 ## Features
 
