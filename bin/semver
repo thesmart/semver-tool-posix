@@ -841,7 +841,7 @@ command_bump() {
 }
 # --- end semver_bump.sh ---
 
-VERSION="4.0.0"
+VERSION="4.2.0"
 
 USAGE="\
 Usage:

@@ -2,12 +2,17 @@ PREFIX ?= /usr/local
 SHELLSPEC = vendor/shellspec-0.28.1/shellspec
 SHELLCHECK = vendor/shellcheck
 
-.PHONY: test check check-test check-vendor fmt build install bump-major bump-minor bump-patch tag
+.PHONY: test test-built check check-test check-vendor fmt build install bump-major bump-minor bump-patch tag
 
 test:
 	@echo "--- test: running shellspec ---"
 	$(SHELLSPEC)
 	@echo "--- test: done ---"
+
+test-built: build
+	@echo "--- test-built: running shellspec against bin/semver ---"
+	SEMVER_BIN=./bin/semver $(SHELLSPEC)
+	@echo "--- test-built: done ---"
 
 check:
 	@echo "--- check: shellcheck src/ ---"

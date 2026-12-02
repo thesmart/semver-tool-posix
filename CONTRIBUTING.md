@@ -100,7 +100,8 @@ Additional rules:
 
 | Target              | Description                                                      |
 | ------------------- | ---------------------------------------------------------------- |
-| `make test`         | Run the ShellSpec test suite                                     |
+| `make test`         | Run the ShellSpec test suite against `src/semver`               |
+| `make test-built`   | Build, then run the ShellSpec suite against `bin/semver`        |
 | `make check`        | ShellCheck the `src/` directory                                  |
 | `make check-test`   | ShellCheck the `spec/` directory                                 |
 | `make check-vendor` | ShellCheck the `vendor/` directory                               |
@@ -118,8 +119,9 @@ make test
 
 Conventions:
 
-- Use `When run command sh ./src/semver ...` (not `./src/semver` directly — subshells don't
-  preserve execute permissions reliably)
+- Use `When run command sh "$SEMVER_BIN" ...` (not the binary directly — subshells don't
+  preserve execute permissions reliably). `SEMVER_BIN` defaults to `./src/semver` and can be
+  overridden to test the built bundle: `SEMVER_BIN=./bin/semver make test`.
 - Tests that expect failure should include `The stderr should be present` to avoid ShellSpec
   warnings
 - See `reference/shellspec.md` for the full DSL reference
@@ -131,6 +133,7 @@ Conventions:
 3. Run `make check` and `make check-test` to verify POSIX compliance
 4. Run `make test` to verify
 5. Run `make build` to produce and validate the bundled script
+6. Run `make test-built` to exercise the full suite against `bin/semver`
 
 ## Release
 
