@@ -126,6 +126,19 @@ Conventions:
   warnings
 - See `reference/shellspec.md` for the full DSL reference
 
+## Installing from a branch
+
+The installer downloads from `main` by default. Set `SEMVER_BRANCH` to install from an unmerged
+branch or any ref, which is useful for smoke-testing release changes before merge:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/thesmart/semver-tool-posix/main/bin/install.sh \
+  | SEMVER_BRANCH=my-branch sh -s -- --prefix ~/.local
+```
+
+Set the variable on the `sh` side of the pipe, not the `curl` side, so the installer process
+receives it.
+
 ## Workflow
 
 1. Edit source files in `src/`
