@@ -8,14 +8,18 @@
 #   curl -fsSL https://raw.githubusercontent.com/thesmart/semver-tool-posix/main/bin/install.sh | sh
 #   curl -fsSL ... | sh -s -- --prefix /opt
 #   curl -fsSL ... | sh -s -- --help
+#   curl -fsSL ... | SEMVER_BRANCH=feature/foo sh -s -- --prefix /opt
 #
 # PREFIX defaults to /usr/local (the standard location for locally-installed
 # software on Unix-like systems per the Filesystem Hierarchy Standard).
 # The binary is placed in $PREFIX/bin/semver.
+#
+# SEMVER_BRANCH overrides the branch/ref the binary is downloaded from
+# (default: main).
 set -eu
 
 REPO="thesmart/semver-tool-posix"
-BRANCH="main"
+BRANCH="${SEMVER_BRANCH:-main}"
 BASE_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
 PREFIX="/usr/local"
 
@@ -23,7 +27,9 @@ usage() {
   printf 'Usage: curl -fsSL <url>/bin/install.sh | sh [-s -- OPTIONS]\n\n' >&2
   printf 'Options:\n' >&2
   printf '  --prefix DIR   Install prefix (default: /usr/local)\n' >&2
-  printf '  --help         Print this help message\n' >&2
+  printf '  --help         Print this help message\n\n' >&2
+  printf 'Environment:\n' >&2
+  printf '  SEMVER_BRANCH  Branch or ref to download (default: main)\n' >&2
   exit 1
 }
 

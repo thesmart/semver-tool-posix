@@ -146,7 +146,7 @@ compare_version() {
 command_compare() {
   case $# in
     2) ;;
-    *) usage_help ;;
+    *) usage_help; exit 2 ;;
   esac
 
   # Validate both versions (prints normalized, but we just need to check validity)

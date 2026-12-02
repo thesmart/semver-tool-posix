@@ -1,6 +1,9 @@
 # Agent Instructions for `./gate`
 
-Consult the [README.md](./README.md) specification.
+Consult the [README.md](/README.md) specification.
+
+Follow instructions and processes in [CONTRIBUTING.md](/CONTRIBUTING.md) unless explicitly told
+otherwise.
 
 ## Shell Conventions
 
@@ -25,3 +28,8 @@ Shell scripts should be POSIX compliant executable `sh` (not `bash` or `zsh`):
 - They are interpreted based on their ORDER in the command line.
 - Required arguments come first, optional ones last.
 - Example: `git commit -m "message" file1.txt file2.txt` (files are positional)
+
+### Project Structure
+
+Keep the [project structure](/CONTRIBUTING.md#project-structure) up-to-date with what is in actual
+source code.

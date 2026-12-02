@@ -368,7 +368,7 @@ validate_version() {
     printf '%s\n' "$_sv_tmp"
   else
     printf '%s\n' "version $1 does not match the semver scheme 'X.Y.Z(-PRERELEASE)(+BUILD)'. See help for more information." >&2
-    exit 1
+    exit 2
   fi
 }
 
@@ -380,7 +380,7 @@ validate_version() {
 validate_version_parts() {
   _sv_check_semver "$1" || {
     printf '%s\n' "version $1 does not match the semver scheme 'X.Y.Z(-PRERELEASE)(+BUILD)'. See help for more information." >&2
-    exit 1
+    exit 2
   }
 
   _sv_ver="${1#[vV]}"
@@ -418,7 +418,7 @@ validate_version_parts() {
 validate_version_parts2() {
   _sv_check_semver "$1" || {
     printf '%s\n' "version $1 does not match the semver scheme 'X.Y.Z(-PRERELEASE)(+BUILD)'. See help for more information." >&2
-    exit 1
+    exit 2
   }
 
   _sv_ver="${1#[vV]}"
@@ -465,7 +465,7 @@ normalize_part() {
 
 command_get() {
   if [ "$#" -ne 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
-    usage_help
+    usage_help; exit 2
   fi
 
   _sg_part="$1"
@@ -488,7 +488,7 @@ command_get() {
     prerel)  printf '%s\n' "$_sg_prerel" ;;
     build)   printf '%s\n' "$_sg_build" ;;
     release) printf '%s\n' "$_sg_release" ;;
-    *)       usage_help ;;
+    *)       die 2 "Unknown get part: $1. Valid parts: major, minor, patch, prerel, prerelease, build, release." ;;
   esac
 
   exit 0
@@ -504,6 +504,11 @@ command_get() {
 # Uses _sd_ prefix for internal variables.
 
 command_diff() {
+  case $# in
+    2) ;;
+    *) usage_help; exit 2 ;;
+  esac
+
   validate_version_parts "$1"
   _sd_v1_major="$_V_MAJOR"
   _sd_v1_minor="$_V_MINOR"
@@ -680,7 +685,7 @@ compare_version() {
 command_compare() {
   case $# in
     2) ;;
-    *) usage_help ;;
+    *) usage_help; exit 2 ;;
   esac
 
   # Validate both versions (prints normalized, but we just need to check validity)
@@ -796,18 +801,22 @@ bump_prerel() {
 }
 
 command_bump() {
+  case $# in
+    2|3) ;;
+    *) usage_help; exit 2 ;;
+  esac
+
   _sb_command="$(normalize_part "$1")"
 
   case $# in
     2) case "$_sb_command" in
         major|minor|patch|prerel|release) _sb_sub_version="+."; _sb_version="$2" ;;
-        *) usage_help ;;
+        *) die 2 "Unknown bump part: $1. Valid parts: major, minor, patch, prerel, prerelease, build, release." ;;
        esac ;;
     3) case "$_sb_command" in
         prerel|build) _sb_sub_version="$2"; _sb_version="$3" ;;
-        *) usage_help ;;
+        *) die 2 "Unknown bump part: $1. Valid parts: major, minor, patch, prerel, prerelease, build, release." ;;
        esac ;;
-    *) usage_help ;;
   esac
 
   validate_version_parts "$_sb_version"
@@ -824,7 +833,7 @@ command_bump() {
     release) _sb_new="${_sb_major}.${_sb_minor}.${_sb_patch}" ;;
     prerel) _sb_new="$(validate_version "${_sb_major}.${_sb_minor}.${_sb_patch}-$(bump_prerel "$_sb_sub_version" "$_sb_prerel")")" ;;
     build) _sb_new="$(validate_version "${_sb_major}.${_sb_minor}.${_sb_patch}${_sb_prerel}+${_sb_sub_version}")" ;;
-    *) usage_help ;;
+    *) usage_help; exit 2 ;;
   esac
 
   printf '%s\n' "$_sb_new"
@@ -832,7 +841,7 @@ command_bump() {
 }
 # --- end semver_bump.sh ---
 
-VERSION="3.4.0"
+VERSION="4.2.0"
 
 USAGE="\
 Usage:
@@ -908,19 +917,28 @@ Copyright (c) John Smart. Licensed under the Apache License 2.0.
 Original work Copyright (c) François Saint-Jacques.
   https://github.com/fsaintjacques/semver-tool"
 
+# die [<exit_code>] <message>
+# If first arg is a number, use it as exit code; otherwise default to 1.
+die() {
+  case "$1" in
+    [0-9]|[0-9][0-9]|[0-9][0-9][0-9]) _die_code="$1"; shift ;;
+    *) _die_code=1 ;;
+  esac
+  printf '%s\n' "error: $*" >&2
+  exit "$_die_code"
+}
+
 usage_help() {
   printf '%s\n' "$USAGE" >&2
-  exit 1
 }
 
 usage_version() {
   printf '%s\n' "semver: $VERSION"
-  exit 0
 }
 
 command_validate() {
   if [ "$#" -ne 1 ]; then
-    usage_help
+    usage_help; exit 2
   fi
 
   if _sv_check_semver "$1"; then
@@ -935,13 +953,12 @@ command_validate() {
 # --- main dispatch ---
 
 case ${1:-} in
-  "") printf '%s\n' "Unknown command: $*" >&2; usage_help ;;
   --help|-h) printf '%s\n' "$USAGE"; exit 0 ;;
-  --version|-v) usage_version ;;
+  --version|-v) usage_version; exit 0 ;;
   bump) shift; command_bump "$@" ;;
   get) shift; command_get "$@" ;;
   compare) shift; command_compare "$@" ;;
   diff) shift; command_diff "$@" ;;
   validate) shift; command_validate "$@" ;;
-  *) printf '%s\n' "Unknown arguments: $*" >&2; usage_help ;;
+  *) die 2 "Unknown command: ${1:-}" ;;
 esac

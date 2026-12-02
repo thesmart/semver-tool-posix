@@ -102,18 +102,22 @@ bump_prerel() {
 }
 
 command_bump() {
+  case $# in
+    2|3) ;;
+    *) usage_help; exit 2 ;;
+  esac
+
   _sb_command="$(normalize_part "$1")"
 
   case $# in
     2) case "$_sb_command" in
         major|minor|patch|prerel|release) _sb_sub_version="+."; _sb_version="$2" ;;
-        *) usage_help ;;
+        *) die 2 "Unknown bump part: $1. Valid parts: major, minor, patch, prerel, prerelease, build, release." ;;
        esac ;;
     3) case "$_sb_command" in
         prerel|build) _sb_sub_version="$2"; _sb_version="$3" ;;
-        *) usage_help ;;
+        *) die 2 "Unknown bump part: $1. Valid parts: major, minor, patch, prerel, prerelease, build, release." ;;
        esac ;;
-    *) usage_help ;;
   esac
 
   validate_version_parts "$_sb_version"
@@ -130,7 +134,7 @@ command_bump() {
     release) _sb_new="${_sb_major}.${_sb_minor}.${_sb_patch}" ;;
     prerel) _sb_new="$(validate_version "${_sb_major}.${_sb_minor}.${_sb_patch}-$(bump_prerel "$_sb_sub_version" "$_sb_prerel")")" ;;
     build) _sb_new="$(validate_version "${_sb_major}.${_sb_minor}.${_sb_patch}${_sb_prerel}+${_sb_sub_version}")" ;;
-    *) usage_help ;;
+    *) usage_help; exit 2 ;;
   esac
 
   printf '%s\n' "$_sb_new"

@@ -7,6 +7,11 @@
 # Uses _sd_ prefix for internal variables.
 
 command_diff() {
+  case $# in
+    2) ;;
+    *) usage_help; exit 2 ;;
+  esac
+
   validate_version_parts "$1"
   _sd_v1_major="$_V_MAJOR"
   _sd_v1_minor="$_V_MINOR"
